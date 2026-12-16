@@ -1,0 +1,150 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Profile | ANIME WORLD{% endblock %}
+
+{% block content %}
+
+<section class="profile-page">
+
+    <div class="profile-card">
+
+        <h1>MY PROFILE</h1>
+
+        {% if user.avatar %}
+            <img class="profile-avatar" src="{{ url_for('avatar_file', filename=user.avatar) }}">
+        {% else %}
+            <div class="profile-placeholder">👤</div>
+        {% endif %}
+
+        <h2>{{ user.username }}</h2>
+        <p>{{ user.email }}</p>
+        <p>Joined {{ user.created_at }}</p>
+
+        <form method="POST" action="{{ url_for('update_profile') }}" enctype="multipart/form-data">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label>Change Username</label>
+            <input type="text" name="username" value="{{ user.username }}" required minlength="3" maxlength="25">
+
+            <label>Change Profile Picture</label>
+            <input type="file" name="avatar" accept=".png,.jpg,.jpeg,.webp">
+
+            <button type="submit">Save Changes</button>
+
+        </form>
+
+    </div>
+
+    <div class="profile-reviews">
+
+        <h2>My Reviews</h2>
+
+        {% for review in reviews %}
+
+        <article>
+            <h3>{{ review.anime_title }}</h3>
+            <p>{{ review.review }}</p>
+            <span>{{ review.rating }}/5</span>
+
+            <form method="POST" action="{{ url_for('delete_review', review_id=review.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit">Delete Review</button>
+            </form>
+        </article>
+
+        {% else %}
+
+        <p>You have not written any reviews yet.</p>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+<style>
+.profile-page {
+    width: min(950px, 92%);
+    margin: 40px auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+}
+
+.profile-card,
+.profile-reviews,
+.profile-reviews article {
+    padding: 25px;
+    background: #191920;
+    border: 1px solid #30303a;
+    border-radius: 12px;
+}
+
+.profile-card {
+    text-align: center;
+}
+
+.profile-avatar,
+.profile-placeholder {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin: 15px auto;
+}
+
+.profile-placeholder {
+    display: grid;
+    place-items: center;
+    background: #292930;
+    font-size: 40px;
+}
+
+.profile-card p,
+.profile-reviews p {
+    color: #aaaab5;
+}
+
+.profile-card form {
+    display: grid;
+    gap: 12px;
+    text-align: left;
+    margin-top: 25px;
+}
+
+.profile-card input {
+    padding: 12px;
+    background: #101014;
+    color: white;
+    border: 1px solid #383842;
+    border-radius: 7px;
+}
+
+.profile-card button,
+.profile-reviews button {
+    padding: 12px;
+    background: #ed334b;
+    color: white;
+    border: 0;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.profile-reviews article {
+    margin-bottom: 15px;
+}
+
+.profile-reviews span {
+    color: #ed334b;
+}
+
+@media(max-width: 700px) {
+    .profile-page {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+{% endblock %}

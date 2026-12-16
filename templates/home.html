@@ -1,0 +1,214 @@
+
+{% extends "base.html" %}
+
+{% block title %}Home | ANIME WORLD{% endblock %}
+
+{% block content %}
+
+<section class="home-hero">
+
+    <div class="home-hero-content">
+
+        <span>WELCOME TO YOUR ANIME COMMUNITY</span>
+
+        <h1>ENTER THE WORLD OF <strong>ANIME</strong></h1>
+
+        <p>
+            Discover anime, meet fans, play games and share your opinions.
+            Your anime journey starts here.
+        </p>
+
+        <div class="home-buttons">
+            <a href="{{ url_for('watch') }}">Explore Anime</a>
+
+            {% if not current_user %}
+                <a href="{{ url_for('register') }}" class="secondary-button">Join Community</a>
+            {% else %}
+                <a href="{{ url_for('chat') }}" class="secondary-button">Enter Chat</a>
+            {% endif %}
+        </div>
+
+    </div>
+
+</section>
+
+<section class="home-stats">
+
+    <div>
+        <h2>{{ total_members }}</h2>
+        <p>Community Members</p>
+    </div>
+
+    <div>
+        <h2>{{ recent_reviews|length }}</h2>
+        <p>Recent Reviews</p>
+    </div>
+
+</section>
+
+<section class="home-section">
+
+    <div class="home-section-heading">
+        <h2>Explore ANIME WORLD</h2>
+        <p>Everything you need in one place.</p>
+    </div>
+
+    <div class="home-feature-grid">
+
+        <a href="{{ url_for('watch') }}" class="home-feature">
+            <span>▶</span>
+            <h3>Anime Watch</h3>
+            <p>Explore anime titles and available episodes.</p>
+        </a>
+
+        <a href="{{ url_for('games') }}" class="home-feature">
+            <span>🎮</span>
+            <h3>Anime Games</h3>
+            <p>Test your anime knowledge.</p>
+        </a>
+
+        <a href="{{ url_for('ratings') }}" class="home-feature">
+            <span>⭐</span>
+            <h3>Reviews</h3>
+            <p>Read and share anime reviews.</p>
+        </a>
+
+        <a href="{{ url_for('members') }}" class="home-feature">
+            <span>👥</span>
+            <h3>Community</h3>
+            <p>Meet other anime fans.</p>
+        </a>
+
+    </div>
+
+</section>
+
+<section class="home-section">
+
+    <h2>Latest Reviews</h2>
+
+    <div class="home-reviews">
+
+        {% for review in recent_reviews %}
+
+        <article class="home-review">
+            <h3>{{ review.anime_title }}</h3>
+            <p>{{ review.review }}</p>
+            <small>By {{ review.username }} · {{ review.rating }}/5</small>
+        </article>
+
+        {% else %}
+
+        <p>No reviews yet. Be the first to write one!</p>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+<style>
+.home-hero {
+    min-height: 450px;
+    padding: 70px 8%;
+    display: flex;
+    align-items: center;
+    background: linear-gradient(100deg, #251017, #101014);
+}
+
+.home-hero-content {
+    max-width: 750px;
+}
+
+.home-hero-content > span {
+    color: #ed334b;
+    letter-spacing: 3px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.home-hero h1 {
+    font-family: Orbitron, sans-serif;
+    font-size: clamp(32px, 6vw, 60px);
+}
+
+.home-hero h1 strong {
+    color: #ed334b;
+}
+
+.home-hero p {
+    max-width: 550px;
+    color: #bbb;
+    line-height: 1.8;
+}
+
+.home-buttons {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 25px;
+}
+
+.home-buttons a {
+    padding: 14px 20px;
+    border-radius: 7px;
+    background: #ed334b;
+    font-weight: 800;
+}
+
+.home-buttons .secondary-button {
+    background: #25252d;
+    border: 1px solid #45454e;
+}
+
+.home-stats,
+.home-feature-grid {
+    width: min(1100px, 90%);
+    margin: 35px auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 18px;
+}
+
+.home-stats > div,
+.home-feature,
+.home-review {
+    padding: 22px;
+    background: #191920;
+    border: 1px solid #30303a;
+    border-radius: 10px;
+}
+
+.home-stats h2,
+.home-feature span {
+    color: #ed334b;
+}
+
+.home-stats p,
+.home-feature p,
+.home-review p {
+    color: #aaaab5;
+}
+
+.home-section {
+    width: min(1100px, 90%);
+    margin: 50px auto;
+}
+
+.home-feature {
+    transition: .2s;
+}
+
+.home-feature:hover {
+    border-color: #ed334b;
+    transform: translateY(-4px);
+}
+
+.home-reviews {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+}
+</style>
+
+{% endblock %}

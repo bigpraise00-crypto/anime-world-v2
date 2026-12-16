@@ -1,0 +1,131 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ 'Register' if mode == 'register' else 'Login' }} | ANIME WORLD{% endblock %}
+
+{% block content %}
+
+<section class="auth-page">
+
+    <div class="auth-card">
+
+        <div class="auth-logo">⛩</div>
+
+        <h1>
+            {{ 'JOIN ANIME WORLD' if mode == 'register' else 'WELCOME BACK' }}
+        </h1>
+
+        <p>
+            {{ 'Create your anime community account.' if mode == 'register' else 'Log in to continue your adventure.' }}
+        </p>
+
+        <form method="POST">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            {% if mode == 'register' %}
+
+                <label>Username</label>
+                <input type="text" name="username" minlength="3" maxlength="25" required>
+
+                <label>Email</label>
+                <input type="email" name="email" required>
+
+                <label>Password</label>
+                <input type="password" name="password" minlength="8" required>
+
+                <label>Confirm Password</label>
+                <input type="password" name="confirm_password" minlength="8" required>
+
+                <button type="submit">Create Account</button>
+
+                <p>Already registered? <a href="{{ url_for('login') }}">Login</a></p>
+
+            {% else %}
+
+                <label>Email or Username</label>
+                <input type="text" name="email" required>
+
+                <label>Password</label>
+                <input type="password" name="password" required>
+
+                <button type="submit">Login</button>
+
+                <p>New here? <a href="{{ url_for('register') }}">Create Account</a></p>
+
+            {% endif %}
+
+        </form>
+
+    </div>
+
+</section>
+
+<style>
+.auth-page {
+    min-height: 75vh;
+    display: grid;
+    place-items: center;
+    padding: 30px 15px;
+}
+
+.auth-card {
+    width: min(440px, 100%);
+    padding: 35px;
+    background: #191920;
+    border: 1px solid #30303a;
+    border-radius: 14px;
+}
+
+.auth-logo {
+    color: #ed334b;
+    font-size: 45px;
+    text-align: center;
+}
+
+.auth-card h1 {
+    font-family: Orbitron, sans-serif;
+    font-size: 22px;
+    text-align: center;
+}
+
+.auth-card > p {
+    color: #aaaab5;
+    text-align: center;
+}
+
+.auth-card form {
+    display: grid;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.auth-card label {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.auth-card input {
+    padding: 13px;
+    background: #101014;
+    border: 1px solid #383842;
+    border-radius: 7px;
+    color: white;
+}
+
+.auth-card button {
+    padding: 14px;
+    background: #ed334b;
+    border: 0;
+    border-radius: 7px;
+    color: white;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.auth-card a {
+    color: #ed334b;
+}
+</style>
+
+{% endblock %}

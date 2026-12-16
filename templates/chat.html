@@ -1,0 +1,214 @@
+
+{% extends "base.html" %}
+
+{% block title %}Anime Lounge | ANIME WORLD{% endblock %}
+
+{% block head %}
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+{% endblock %}
+
+{% block content %}
+
+<section class="chat-page">
+
+    <h1>ANIME LOUNGE</h1>
+    <p>Chat with other members of ANIME WORLD.</p>
+
+    <div class="chat-box">
+
+        <div class="chat-heading">
+            <strong>Community Chat</strong>
+            <span id="chat-status">Connecting...</span>
+        </div>
+
+        <div id="messages" class="chat-messages"></div>
+
+        <form id="chat-form" class="chat-input">
+            <input id="message-input" maxlength="500" placeholder="Write a message..." autocomplete="off" required>
+            <button type="submit">Send</button>
+        </form>
+
+    </div>
+
+    <div class="online-box">
+        <h3>Online in Chat</h3>
+        <div id="online-users">Waiting for members...</div>
+    </div>
+
+</section>
+
+<style>
+.chat-page {
+    width: min(850px, 92%);
+    margin: 35px auto;
+}
+
+.chat-box,
+.online-box {
+    background: #191920;
+    border: 1px solid #30303a;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-top: 20px;
+}
+
+.chat-heading {
+    padding: 18px;
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid #30303a;
+}
+
+#chat-status {
+    color: #60d394;
+}
+
+.chat-messages {
+    height: 420px;
+    overflow-y: auto;
+    padding: 18px;
+}
+
+.chat-message {
+    margin-bottom: 15px;
+    padding: 12px;
+    background: #25252d;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+
+.chat-message strong {
+    color: #ed334b;
+}
+
+.chat-message small {
+    color: #888;
+}
+
+.system-message {
+    text-align: center;
+    color: #aaaab5;
+    font-size: 12px;
+    margin: 12px;
+}
+
+.chat-input {
+    display: flex;
+    gap: 10px;
+    padding: 15px;
+    border-top: 1px solid #30303a;
+}
+
+.chat-input input {
+    flex: 1;
+    min-width: 0;
+    padding: 13px;
+    background: #101014;
+    color: white;
+    border: 1px solid #383842;
+    border-radius: 7px;
+}
+
+.chat-input button {
+    padding: 12px 20px;
+    border: 0;
+    border-radius: 7px;
+    background: #ed334b;
+    color: white;
+    cursor: pointer;
+}
+
+.online-box {
+    padding: 20px;
+}
+
+#online-users {
+    color: #60d394;
+}
+
+@media(max-width: 500px) {
+    .chat-messages {
+        height: 350px;
+    }
+}
+</style>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const socket = io();
+
+    const messages = document.getElementById("messages");
+    const form = document.getElementById("chat-form");
+    const input = document.getElementById("message-input");
+    const status = document.getElementById("chat-status");
+    const onlineUsers = document.getElementById("online-users");
+
+    function addMessage(username, message, time) {
+
+        const item = document.createElement("div");
+        item.className = "chat-message";
+
+        const name = document.createElement("strong");
+        name.textContent = username + ": ";
+
+        const content = document.createElement("span");
+        content.textContent = message;
+
+        const timestamp = document.createElement("small");
+        timestamp.textContent = "  " + (time || "");
+
+        item.append(name, content, timestamp);
+        messages.appendChild(item);
+
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    socket.on("connect", function () {
+        status.textContent = "Connected";
+        socket.emit("join", {});
+    });
+
+    socket.on("disconnect", function () {
+        status.textContent = "Disconnected";
+    });
+
+    socket.on("new_message", function (data) {
+        addMessage(data.username, data.message, data.time);
+    });
+
+    socket.on("system_message", function (data) {
+        const item = document.createElement("div");
+        item.className = "system-message";
+        item.textContent = data.message;
+        messages.appendChild(item);
+        messages.scrollTop = messages.scrollHeight;
+    });
+
+    socket.on("online_users", function (users) {
+        onlineUsers.textContent = users.length
+            ? users.join(" · ")
+            : "No members online";
+    });
+
+    form.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        const message = input.value.trim();
+
+        if (!message) return;
+
+        socket.emit("send_message", {
+            message: message
+        });
+
+        input.value = "";
+        input.focus();
+    });
+
+});
+</script>
+{% endblock %}

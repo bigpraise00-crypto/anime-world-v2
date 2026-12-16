@@ -1,0 +1,137 @@
+
+{% extends "base.html" %}
+
+{% block title %}Anime Reviews | ANIME WORLD{% endblock %}
+
+{% block content %}
+
+<section class="ratings-page">
+
+    <h1>ANIME REVIEWS</h1>
+    <p>Share your opinions and discover what other fans think.</p>
+
+    {% if current_user %}
+
+    <div class="review-form">
+
+        <h2>Write a Review</h2>
+
+        <form method="POST" action="{{ url_for('add_review') }}">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label>Anime Title</label>
+            <input type="text" name="anime_title" maxlength="100" required>
+
+            <label>Your Rating</label>
+            <select name="rating" required>
+                <option value="">Choose Rating</option>
+                <option value="5">5 - Excellent</option>
+                <option value="4">4 - Great</option>
+                <option value="3">3 - Good</option>
+                <option value="2">2 - Fair</option>
+                <option value="1">1 - Poor</option>
+            </select>
+
+            <label>Your Review</label>
+            <textarea name="review" maxlength="1000" required></textarea>
+
+            <button type="submit">Publish Review</button>
+
+        </form>
+
+    </div>
+
+    {% else %}
+
+    <p><a href="{{ url_for('login') }}">Log in</a> to write a review.</p>
+
+    {% endif %}
+
+    <div class="reviews-list">
+
+        <h2>Community Reviews</h2>
+
+        {% for review in reviews %}
+
+        <article class="review-card">
+
+            <h3>{{ review.anime_title }}</h3>
+
+            <span class="review-rating">
+                {{ review.rating }}/5 ★
+            </span>
+
+            <p>{{ review.review }}</p>
+
+            <small>By {{ review.username }} · {{ review.created_at }}</small>
+
+        </article>
+
+        {% else %}
+
+        <p>No reviews have been published yet.</p>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+<style>
+.ratings-page {
+    width: min(900px, 92%);
+    margin: 40px auto;
+}
+
+.ratings-page > p,
+.review-card p,
+.review-card small {
+    color: #aaaab5;
+}
+
+.review-form,
+.review-card {
+    padding: 25px;
+    background: #191920;
+    border: 1px solid #30303a;
+    border-radius: 11px;
+    margin: 25px 0;
+}
+
+.review-form form {
+    display: grid;
+    gap: 12px;
+}
+
+.review-form input,
+.review-form select,
+.review-form textarea {
+    padding: 13px;
+    background: #101014;
+    border: 1px solid #383842;
+    border-radius: 7px;
+    color: white;
+    font: inherit;
+}
+
+.review-form textarea {
+    min-height: 120px;
+}
+
+.review-form button {
+    padding: 13px;
+    background: #ed334b;
+    border: 0;
+    border-radius: 7px;
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.review-rating {
+    color: #f5bd43;
+}
+</style>
+
+{% endblock %}

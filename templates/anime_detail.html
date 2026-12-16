@@ -1,0 +1,212 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ anime.title }} | ANIME WORLD{% endblock %}
+
+{% block content %}
+
+<section class="anime-detail">
+
+    <a href="{{ url_for('watch') }}" class="back-link">
+        ← Back to Anime Catalogue
+    </a>
+
+    <div class="anime-intro">
+
+        {% if anime.poster %}
+            <img src="{{ anime.poster }}" alt="{{ anime.title }}">
+        {% else %}
+            <div class="detail-placeholder">⛩</div>
+        {% endif %}
+
+        <div>
+            <span class="detail-label">ANIME DETAILS</span>
+            <h1>{{ anime.title }}</h1>
+            <p>{{ anime.description }}</p>
+            <p class="detail-genre">{{ anime.genre }}</p>
+            <p>{{ episodes|length }} Episodes Available</p>
+        </div>
+
+    </div>
+
+    {% if selected_episode %}
+
+    <div class="episode-player">
+
+        <h2>{{ selected_episode.title }}</h2>
+
+        {% if 'youtube-nocookie.com/embed/' in selected_episode.video_url %}
+
+            <iframe
+                src="{{ selected_episode.video_url }}"
+                title="{{ selected_episode.title }}"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen>
+            </iframe>
+
+        {% else %}
+
+            <video controls playsinline preload="metadata">
+                <source src="{{ selected_episode.video_url }}">
+                Your browser does not support video playback.
+            </video>
+
+        {% endif %}
+
+        <p>Episode {{ selected_episode.episode_number }}</p>
+
+    </div>
+
+    {% endif %}
+
+    <div class="episode-section">
+
+        <h2>Episodes</h2>
+
+        <div class="episode-list">
+
+            {% for episode in episodes %}
+
+            <a
+                href="{{ url_for('watch_episode', slug=anime.slug, episode_id=episode.id) }}"
+                class="episode-item"
+            >
+
+                <span class="episode-number">
+                    {{ episode.episode_number }}
+                </span>
+
+                <span>{{ episode.title }}</span>
+
+                <span class="episode-play">▶</span>
+
+            </a>
+
+            {% else %}
+
+            <p>No episodes have been added yet.</p>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</section>
+
+<style>
+.anime-detail {
+    width: min(1100px, 92%);
+    margin: 35px auto;
+}
+
+.back-link {
+    color: #ed334b;
+    display: inline-block;
+    margin-bottom: 25px;
+}
+
+.anime-intro {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 30px;
+    align-items: center;
+    padding: 25px;
+    background: #191920;
+    border: 1px solid #30303a;
+    border-radius: 13px;
+}
+
+.anime-intro img,
+.detail-placeholder {
+    width: 100%;
+    height: 300px;
+    object-fit: cover;
+    border-radius: 9px;
+}
+
+.detail-placeholder {
+    background: #29151c;
+    display: grid;
+    place-items: center;
+    color: #ed334b;
+    font-size: 65px;
+}
+
+.detail-label {
+    color: #ed334b;
+    letter-spacing: 3px;
+    font-size: 12px;
+}
+
+.anime-intro p {
+    color: #b4b4be;
+    line-height: 1.8;
+}
+
+.detail-genre {
+    color: #ed334b !important;
+}
+
+.episode-player {
+    margin-top: 35px;
+    padding: 20px;
+    background: #191920;
+    border-radius: 12px;
+}
+
+.episode-player iframe,
+.episode-player video {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    background: #000;
+    border-radius: 9px;
+}
+
+.episode-section {
+    margin-top: 40px;
+}
+
+.episode-list {
+    display: grid;
+    gap: 12px;
+}
+
+.episode-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 17px;
+    border-radius: 8px;
+    background: #191920;
+    border: 1px solid #30303a;
+}
+
+.episode-item:hover {
+    border-color: #ed334b;
+}
+
+.episode-number {
+    color: #ed334b;
+    font-weight: 800;
+}
+
+.episode-play {
+    margin-left: auto;
+    color: #ed334b;
+}
+
+@media(max-width: 650px) {
+    .anime-intro {
+        grid-template-columns: 1fr;
+    }
+
+    .anime-intro img,
+    .detail-placeholder {
+        height: 250px;
+    }
+}
+</style>
+
+{% endblock %}

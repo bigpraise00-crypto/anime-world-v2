@@ -1,0 +1,364 @@
+
+{% extends "base.html" %}
+
+{% block title %}Admin Panel | ANIME WORLD{% endblock %}
+
+{% block content %}
+
+<section class="admin-page">
+
+    <div class="admin-header">
+        <span>CONTROL CENTRE</span>
+        <h1>ADMIN <strong>PANEL</strong></h1>
+        <p>Manage your anime community and catalogue.</p>
+    </div>
+
+    <div class="admin-stats">
+
+        <div class="admin-stat">
+            <h2>{{ total_members }}</h2>
+            <p>Registered Members</p>
+        </div>
+
+        <div class="admin-stat">
+            <h2>{{ total_anime }}</h2>
+            <p>Anime Titles</p>
+        </div>
+
+        <div class="admin-stat">
+            <h2>{{ total_episodes }}</h2>
+            <p>Total Episodes</p>
+        </div>
+
+        <div class="admin-stat">
+            <h2>{{ online_users|length }}</h2>
+            <p>Chat Users Online</p>
+        </div>
+
+    </div>
+
+    <div class="admin-section">
+
+        <h2>Registered Members</h2>
+
+        <div class="admin-table-wrap">
+
+            <table class="admin-table">
+
+                <thead>
+                    <tr>
+                        <th>Member</th>
+                        <th>Email</th>
+                        <th>Joined</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for user in users %}
+
+                    <tr>
+                        <td>
+                            <div class="admin-member">
+
+                                {% if user.avatar %}
+                                    <img src="{{ url_for('avatar_file', filename=user.avatar) }}">
+                                {% else %}
+                                    <span class="admin-avatar">👤</span>
+                                {% endif %}
+
+                                {{ user.username }}
+
+                            </div>
+                        </td>
+
+                        <td>{{ user.email }}</td>
+                        <td>{{ user.created_at }}</td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="3">No members yet.</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <div class="admin-section">
+
+        <h2>Chat Users Online</h2>
+
+        {% for username in online_users %}
+            <span class="online-member">● {{ username }}</span>
+        {% else %}
+            <p>No users are currently active in live chat.</p>
+        {% endfor %}
+
+    </div>
+
+    <div class="admin-section">
+
+        <h2>Add New Anime</h2>
+
+        <form action="{{ url_for('add_anime') }}" method="POST" class="admin-form">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label>Anime Title</label>
+            <input type="text" name="title" maxlength="100" required>
+
+            <label>Description</label>
+            <textarea name="description" maxlength="1500" required></textarea>
+
+            <label>Genre</label>
+            <input type="text" name="genre" maxlength="150">
+
+            <label>Poster Image URL (optional)</label>
+            <input type="url" name="poster" placeholder="https://example.com/poster.jpg">
+
+            <button type="submit">Add Anime</button>
+
+        </form>
+
+    </div>
+
+    <div class="admin-section">
+
+        <h2>Add Episode</h2>
+
+        <form action="{{ url_for('add_episode') }}" method="POST" class="admin-form">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label>Select Anime</label>
+
+            <select name="anime_id" required>
+
+                <option value="">Choose Anime</option>
+
+                {% for anime in anime_list %}
+                    <option value="{{ anime.id }}">{{ anime.title }}</option>
+                {% endfor %}
+
+            </select>
+
+            <label>Episode Number</label>
+            <input type="number" name="episode_number" min="1" required>
+
+            <label>Episode Title</label>
+            <input type="text" name="title" maxlength="120" required>
+
+            <label>Authorised Video URL</label>
+            <input type="url" name="video_url" placeholder="HTTPS YouTube or direct video link" required>
+
+            <button type="submit">Add Episode</button>
+
+        </form>
+
+    </div>
+
+    <div class="admin-section">
+
+        <h2>Manage Anime</h2>
+
+        {% for anime in anime_list %}
+
+        <div class="admin-anime-row">
+
+            <div>
+                <strong>{{ anime.title }}</strong>
+                <p>{{ anime.episode_count }} episodes</p>
+            </div>
+
+            <form
+                action="{{ url_for('delete_anime', anime_id=anime.id) }}"
+                method="POST"
+                onsubmit="return confirm('Delete this anime and all its episodes?');"
+            >
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="delete-button" type="submit">Delete</button>
+            </form>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+<style>
+.admin-page {
+    width: min(1150px, 92%);
+    margin: 40px auto;
+}
+
+.admin-header {
+    padding: 35px;
+    border-radius: 13px;
+    background: linear-gradient(120deg, #30121b, #191920);
+}
+
+.admin-header span,
+.admin-header strong {
+    color: #ed334b;
+}
+
+.admin-header h1 {
+    font-family: Orbitron, sans-serif;
+    font-size: clamp(28px, 5vw, 45px);
+}
+
+.admin-header p {
+    color: #aaaab5;
+}
+
+.admin-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+    margin: 25px 0;
+}
+
+.admin-stat,
+.admin-section {
+    padding: 23px;
+    background: #191920;
+    border: 1px solid #30303a;
+    border-radius: 11px;
+}
+
+.admin-stat h2 {
+    color: #ed334b;
+    font-size: 30px;
+}
+
+.admin-stat p,
+.admin-anime-row p {
+    color: #aaaab5;
+}
+
+.admin-section {
+    margin-bottom: 25px;
+}
+
+.admin-section h2 {
+    margin-top: 0;
+    margin-bottom: 22px;
+}
+
+.admin-table-wrap {
+    overflow-x: auto;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.admin-table th,
+.admin-table td {
+    padding: 14px;
+    border-bottom: 1px solid #30303a;
+    white-space: nowrap;
+}
+
+.admin-table th {
+    color: #ed334b;
+}
+
+.admin-member {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.admin-member img,
+.admin-avatar {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.online-member {
+    display: inline-block;
+    padding: 9px 13px;
+    margin: 5px;
+    color: #60d394;
+    background: #153323;
+    border-radius: 20px;
+}
+
+.admin-form {
+    display: grid;
+    gap: 12px;
+}
+
+.admin-form label {
+    color: #ddd;
+    font-weight: 600;
+}
+
+.admin-form input,
+.admin-form textarea,
+.admin-form select {
+    width: 100%;
+    padding: 13px;
+    color: white;
+    background: #101014;
+    border: 1px solid #383842;
+    border-radius: 7px;
+    font: inherit;
+}
+
+.admin-form textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.admin-form button,
+.delete-button {
+    padding: 13px;
+    border: 0;
+    border-radius: 7px;
+    background: #ed334b;
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.admin-anime-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 15px 0;
+    border-bottom: 1px solid #30303a;
+}
+
+.delete-button {
+    background: #9d2638;
+}
+
+@media(max-width: 550px) {
+    .admin-header {
+        padding: 22px;
+    }
+
+    .admin-anime-row {
+        align-items: flex-start;
+    }
+}
+</style>
+
+{% endblock %}

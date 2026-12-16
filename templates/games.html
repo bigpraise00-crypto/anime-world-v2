@@ -1,0 +1,208 @@
+
+{% extends "base.html" %}
+
+{% block title %}Anime Games | ANIME WORLD{% endblock %}
+
+{% block content %}
+
+<section class="games-page">
+
+    <h1>ANIME GAMES</h1>
+    <p>Test your anime knowledge!</p>
+
+    <div class="quiz-card">
+
+        <div id="question-number">Question 1</div>
+
+        <h2 id="question">Loading question...</h2>
+
+        <div id="answers"></div>
+
+        <p id="result"></p>
+
+        <button id="next-button" type="button" disabled>Next Question</button>
+
+        <h3 id="score"></h3>
+
+    </div>
+
+</section>
+
+<style>
+.games-page {
+    width: min(750px, 92%);
+    margin: 45px auto;
+    text-align: center;
+}
+
+.quiz-card {
+    padding: 30px;
+    background: #191920;
+    border: 1px solid #30303a;
+    border-radius: 12px;
+}
+
+#question-number {
+    color: #ed334b;
+}
+
+#answers {
+    display: grid;
+    gap: 12px;
+    margin: 25px 0;
+}
+
+.answer-button {
+    padding: 15px;
+    background: #25252d;
+    border: 1px solid #383842;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+}
+
+.answer-button:hover {
+    border-color: #ed334b;
+}
+
+.answer-button:disabled {
+    cursor: default;
+    opacity: .8;
+}
+
+#next-button {
+    padding: 13px 25px;
+    background: #ed334b;
+    color: white;
+    border: 0;
+    border-radius: 7px;
+    cursor: pointer;
+}
+</style>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const questions = [
+    {
+        q: "What is the name of Naruto's village?",
+        a: ["Hidden Leaf Village", "Hidden Sand Village", "Hidden Mist Village", "Hidden Cloud Village"],
+        correct: 0
+    },
+    {
+        q: "What is Deku's real name?",
+        a: ["Katsuki Bakugo", "Izuku Midoriya", "Shoto Todoroki", "Tenya Iida"],
+        correct: 1
+    },
+    {
+        q: "What is the name of Luffy's crew?",
+        a: ["Heart Pirates", "Red Hair Pirates", "Straw Hat Pirates", "Beast Pirates"],
+        correct: 2
+    },
+    {
+        q: "Which anime features cursed energy?",
+        a: ["Haikyuu!!", "Jujutsu Kaisen", "Spy x Family", "Death Note"],
+        correct: 1
+    },
+    {
+        q: "What is Tanjiro's sister called?",
+        a: ["Sakura", "Mikasa", "Nezuko", "Nami"],
+        correct: 2
+    }
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+function showQuestion() {
+
+    answered = false;
+
+    const question = questions[current];
+
+    document.getElementById("question-number").textContent =
+        "Question " + (current + 1) + " of " + questions.length;
+
+    document.getElementById("question").textContent = question.q;
+
+    document.getElementById("result").textContent = "";
+
+    document.getElementById("next-button").disabled = true;
+
+    const answers = document.getElementById("answers");
+    answers.replaceChildren();
+
+    question.a.forEach(function (answer, index) {
+
+        const button = document.createElement("button");
+        button.className = "answer-button";
+        button.textContent = answer;
+
+        button.addEventListener("click", function () {
+            chooseAnswer(index);
+        });
+
+        answers.appendChild(button);
+
+    });
+
+}
+
+function chooseAnswer(index) {
+
+    if (answered) return;
+
+    answered = true;
+
+    const question = questions[current];
+    const buttons = document.querySelectorAll(".answer-button");
+
+    buttons.forEach(button => button.disabled = true);
+
+    if (index === question.correct) {
+        score++;
+        document.getElementById("result").textContent = "Correct!";
+    } else {
+        document.getElementById("result").textContent =
+            "Not quite! Correct answer: " + question.a[question.correct];
+    }
+
+    document.getElementById("score").textContent =
+        "Score: " + score;
+
+    document.getElementById("next-button").disabled = false;
+
+}
+
+document.getElementById("next-button").addEventListener("click", function () {
+
+    current++;
+
+    if (current >= questions.length) {
+
+        document.getElementById("question").textContent =
+            "Quiz completed!";
+
+        document.getElementById("answers").replaceChildren();
+
+        document.getElementById("question-number").textContent =
+            "Final Result";
+
+        document.getElementById("result").textContent =
+            "You scored " + score + " out of " + questions.length + "!";
+
+        this.disabled = true;
+        this.textContent = "Completed";
+
+        return;
+    }
+
+    showQuestion();
+
+});
+
+showQuestion();
+</script>
+{% endblock %}

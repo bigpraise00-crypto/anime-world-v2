@@ -1,0 +1,185 @@
+
+{% extends "base.html" %}
+
+{% block title %}Anime Watch | ANIME WORLD{% endblock %}
+
+{% block content %}
+
+<section class="watch-page">
+
+    <div class="watch-hero">
+        <span class="watch-label">ANIME STREAMING</span>
+        <h1>ANIME <span>WORLD</span></h1>
+        <p>Discover anime, explore stories and enjoy your favourite shows.</p>
+    </div>
+
+    <div class="watch-heading">
+        <div>
+            <h2>Anime Catalogue</h2>
+            <p>Explore the collection.</p>
+        </div>
+        <span>{{ anime_list|length }} Anime</span>
+    </div>
+
+    <div class="anime-grid">
+
+        {% for anime in anime_list %}
+
+        <article class="anime-card">
+
+            <a href="{{ url_for('anime_detail', slug=anime.slug) }}">
+
+                {% if anime.poster %}
+                    <img src="{{ anime.poster }}" alt="{{ anime.title }} poster">
+                {% else %}
+                    <div class="anime-placeholder">⛩</div>
+                {% endif %}
+
+                <div class="anime-card-content">
+                    <h3>{{ anime.title }}</h3>
+
+                    <p>{{ anime.description }}</p>
+
+                    <div class="anime-meta">
+                        <span>{{ anime.genre or "Anime" }}</span>
+                        <span>{{ anime.episode_count }} Episodes</span>
+                    </div>
+
+                    <div class="watch-button">
+                        Explore Anime →
+                    </div>
+                </div>
+
+            </a>
+
+        </article>
+
+        {% else %}
+
+        <p>No anime have been added yet.</p>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+<style>
+.watch-page {
+    width: min(1200px, 92%);
+    margin: 35px auto;
+}
+
+.watch-hero {
+    padding: 65px 30px;
+    text-align: center;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #241017, #17171f);
+    border: 1px solid #39232b;
+}
+
+.watch-label {
+    color: #ed334b;
+    letter-spacing: 4px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.watch-hero h1 {
+    font-family: Orbitron, sans-serif;
+    font-size: clamp(30px, 6vw, 55px);
+}
+
+.watch-hero h1 span {
+    color: #ed334b;
+}
+
+.watch-hero p,
+.watch-heading p {
+    color: #aaaab5;
+}
+
+.watch-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 40px 0 22px;
+}
+
+.watch-heading span {
+    color: #ed334b;
+}
+
+.anime-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 22px;
+}
+
+.anime-card {
+    background: #191920;
+    border: 1px solid #2b2b35;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: .25s;
+}
+
+.anime-card:hover {
+    transform: translateY(-5px);
+    border-color: #ed334b;
+}
+
+.anime-card img,
+.anime-placeholder {
+    width: 100%;
+    height: 260px;
+    object-fit: cover;
+}
+
+.anime-placeholder {
+    display: grid;
+    place-items: center;
+    background: #25151c;
+    color: #ed334b;
+    font-size: 65px;
+}
+
+.anime-card-content {
+    padding: 18px;
+}
+
+.anime-card h3 {
+    margin-top: 0;
+}
+
+.anime-card p {
+    color: #aaaab5;
+    line-height: 1.6;
+    font-size: 13px;
+}
+
+.anime-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    color: #ed334b;
+    font-size: 11px;
+    margin: 18px 0;
+}
+
+.watch-button {
+    padding: 11px;
+    text-align: center;
+    background: #ed334b;
+    border-radius: 7px;
+    font-weight: 700;
+}
+
+@media(max-width: 500px) {
+    .watch-hero {
+        padding: 40px 15px;
+    }
+}
+</style>
+
+{% endblock %}

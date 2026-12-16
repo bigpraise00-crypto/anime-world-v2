@@ -1,0 +1,131 @@
+
+{% extends "base.html" %}
+
+{% block title %}Members | ANIME WORLD{% endblock %}
+
+{% block content %}
+
+<section class="members-page">
+
+    <h1>ANIME WORLD MEMBERS</h1>
+    <p>Meet people in the anime community.</p>
+
+    {% if members is defined %}
+
+        <div class="members-grid">
+
+            {% for person in members %}
+
+            <a href="{{ url_for('member', user_id=person.id) }}" class="member-card">
+
+                {% if person.avatar %}
+                    <img src="{{ url_for('avatar_file', filename=person.avatar) }}">
+                {% else %}
+                    <div class="member-placeholder">👤</div>
+                {% endif %}
+
+                <h3>{{ person.username }}</h3>
+                <span>View Profile →</span>
+
+            </a>
+
+            {% endfor %}
+
+        </div>
+
+    {% elif member is defined %}
+
+        <div class="single-member">
+
+            {% if member.avatar %}
+                <img src="{{ url_for('avatar_file', filename=member.avatar) }}">
+            {% else %}
+                <div class="member-placeholder">👤</div>
+            {% endif %}
+
+            <h2>{{ member.username }}</h2>
+            <p>Community member since {{ member.created_at }}</p>
+
+            <h3>Reviews</h3>
+
+            {% for review in reviews %}
+                <article class="member-review">
+                    <strong>{{ review.anime_title }}</strong>
+                    <p>{{ review.review }}</p>
+                    <span>{{ review.rating }}/5</span>
+                </article>
+            {% else %}
+                <p>No reviews yet.</p>
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+<style>
+.members-page {
+    width: min(1100px, 92%);
+    margin: 40px auto;
+}
+
+.members-page > h1 {
+    font-family: Orbitron, sans-serif;
+}
+
+.members-page > p {
+    color: #aaaab5;
+}
+
+.members-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 20px;
+    margin-top: 30px;
+}
+
+.member-card,
+.single-member,
+.member-review {
+    padding: 22px;
+    background: #191920;
+    border: 1px solid #30303a;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.member-card img,
+.single-member > img,
+.member-placeholder {
+    width: 95px;
+    height: 95px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin: auto;
+}
+
+.member-placeholder {
+    display: grid;
+    place-items: center;
+    background: #292930;
+    font-size: 35px;
+}
+
+.member-card span,
+.member-review span {
+    color: #ed334b;
+}
+
+.single-member {
+    max-width: 650px;
+    margin: 30px auto;
+}
+
+.member-review {
+    margin: 12px 0;
+    text-align: left;
+}
+</style>
+
+{% endblock %}
